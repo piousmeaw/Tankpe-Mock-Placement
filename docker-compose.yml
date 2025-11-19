@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "4000:4000"
+    volumes:
+      - ./backend:/app
+      - db_data:/app/data
+    environment:
+      - PORT=4000
+      - DB_FILE=/app/data/data.db
+    command: sh -c "npm install && npm run seed && npm start"
+
+  frontend:
+    image: node:18-alpine
+    working_dir: /app
+    volumes:
+      - ./frontend:/app:cached
+      - /app/node_modules
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_BASE=http://backend:4000/api
+    depends_on:
+      - backend
+    command: sh -c "npm install --silent && npm run dev -- --host 0.0.0.0"
+
+volumes:
+  db_data:
